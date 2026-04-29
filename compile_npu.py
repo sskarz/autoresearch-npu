@@ -1,6 +1,9 @@
 import os
 import sys
 
+# Get the directory where this script is located
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+
 try:
     from ai_edge_litert.aot import aot_compile as aot_lib
     from ai_edge_litert.aot.vendors.qualcomm import target as qnn_target
@@ -9,10 +12,18 @@ except ImportError:
     print("Please run: pip install ai-edge-litert")
     sys.exit(1)
 
-# Path to QAIRT SDK provided by the user
-os.environ["QAIRT_ROOT"] = "/mnt/c/Users/rawat/Downloads/v2.42.0.251225/qairt/2.42.0.251225"
-os.environ["PATH"] = os.environ["QAIRT_ROOT"] + "/bin/aarch64-ubuntu-gcc9.4:" + os.environ["PATH"]
-os.environ["LD_LIBRARY_PATH"] = os.environ["QAIRT_ROOT"] + "/lib/aarch64-ubuntu-gcc9.4:" + os.environ.get("LD_LIBRARY_PATH", "")
+# Path to QAIRT SDK (can be provided via environment variable)
+default_qairt_root = os.path.join(SCRIPT_DIR, "qairt_sdk", "qairt", "2.42.0.251225")
+qairt_root = os.environ.get("QAIRT_ROOT", default_qairt_root)
+
+if not os.path.exists(qairt_root):
+    print(f"Warning: QAIRT_ROOT path '{qairt_root}' does not exist.")
+    print("Please set the QAIRT_ROOT environment variable to your Qualcomm AI Engine Direct SDK installation path.")
+    print("Example: export QAIRT_ROOT=/path/to/qairt/2.42.0.251225")
+
+os.environ["QAIRT_ROOT"] = qairt_root
+os.environ["PATH"] = f"{qairt_root}/bin/aarch64-ubuntu-gcc9.4:{os.environ.get('PATH', '')}"
+os.environ["LD_LIBRARY_PATH"] = f"{qairt_root}/lib/aarch64-ubuntu-gcc9.4:{os.environ.get('LD_LIBRARY_PATH', '')}"
 
 def compile_for_npu(model_path):
     if not os.path.exists(model_path):

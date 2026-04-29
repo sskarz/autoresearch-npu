@@ -8,15 +8,24 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# QAIRT SDK path provided by the user
-SOURCE_DIR="/mnt/c/Users/rawat/Downloads/v2.42.0.251225/qairt/2.42.0.251225"
+DEST_DIR=$(dirname $(realpath ${BASH_SOURCE[0]}))
+
+# QAIRT SDK path (can be provided via environment variable)
+SOURCE_DIR="${QAIRT_ROOT:-${DEST_DIR}/qairt_sdk/qairt/2.42.0.251225}"
+
+if [ ! -d "$SOURCE_DIR" ]; then
+  echo "Warning: QAIRT_ROOT path '$SOURCE_DIR' does not exist."
+  echo "Please set the QAIRT_ROOT environment variable to your Qualcomm AI Engine Direct SDK installation path."
+  echo "Example: export QAIRT_ROOT=/path/to/qairt/2.42.0.251225"
+  # Continue anyway in case it's a dry run or weird mount, but warn the user
+fi
 
 QNN_VERSIONS=(69 73 75 79 81)
 JNI_ARM64_DIR="src/main/jni/arm64-v8a"
-DEST_DIR=$(dirname $(realpath ${BASH_SOURCE[0]}))
 
 for version in "${QNN_VERSIONS[@]}"; do
   echo "Copying libraries to ${DEST_DIR}/qualcomm_runtime_v${version}/${JNI_ARM64_DIR}/"
+  mkdir -p "${DEST_DIR}/qualcomm_runtime_v${version}/${JNI_ARM64_DIR}/"
 
   # libQnnHtp.so
   cp -rf "${SOURCE_DIR}/lib/aarch64-android/libQnnHtp.so" \
